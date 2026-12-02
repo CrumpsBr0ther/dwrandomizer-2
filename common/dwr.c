@@ -5409,12 +5409,8 @@ void apply_stuff_to_rom(dw_rom *rom)
     do_chest_flags(rom);
     stair_shuffle(rom);
     check_quest_items(rom);
-    /* The Z2 map takes the place of the generated map. It must come before the spike table (the Golem guard) and
-     * before the code that goes in the map's spare end. */
-    if (Z2_MAP(rom))
-        map_z2(rom);
-    else
-        map_generate_terrain(rom);
+
+    map_generate_terrain(rom);
 
     spike_rewrite(rom);
     if (Z2_MAP(rom))
