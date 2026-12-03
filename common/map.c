@@ -1026,11 +1026,14 @@ static BOOL place_landmarks_lite(dw_map *map, BOOL lock_tant)
     /* find the 2 largest land masses */
     find_walkable_area(map, lm_sizes, &largest, &next);
 
+    rimuldar_lm1 = brecc_lm1 = largest;
+    rimuldar_lm2 = brecc_lm2 = next;
 
     warp = &map->warps_from[WARP_CHARLOCK];
     place_charlock(map, largest, next);
     find_walkable_area(map, lm_sizes, &largest, &next);
     charlock_lm = map->walkable[warp->x+3][warp->y];
+
 
     mt_shuffle(caves, 8, sizeof(dw_warp_index));
 
@@ -1074,8 +1077,6 @@ static BOOL place_landmarks_lite(dw_map *map, BOOL lock_tant)
             place_lite(map, caves[i], TILE_CAVE, largest, next, cave);
         }
     }
-    rimuldar_lm1 = brecc_lm1 = largest;
-    rimuldar_lm2 = brecc_lm2 = next;
 
     if (!lock_tant) {
         /* check for swamp cave to be in tantegel */
@@ -1159,6 +1160,9 @@ static BOOL place_landmarks(dw_map *map, BOOL lock_tant)
 
     land_missing = FALSE;
     tantegel_placed = FALSE;
+    rimuldar_lm1 = brecc_lm1 = largest;
+    rimuldar_lm2 = brecc_lm2 = next;
+
     warp = &map->warps_from[WARP_CHARLOCK];
     place_charlock(map, largest, next);
     if (land_missing) {
@@ -1228,8 +1232,6 @@ static BOOL place_landmarks(dw_map *map, BOOL lock_tant)
             place(map, caves[i], TILE_CAVE, largest, next);
         }
     }
-    rimuldar_lm1 = brecc_lm1 = largest;
-    rimuldar_lm2 = brecc_lm2 = next;
 
     if (!lock_tant) {
         /* check for swamp cave to be in tantegel */
