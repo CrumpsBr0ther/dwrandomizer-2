@@ -830,7 +830,7 @@ static void randomize_zone_layout(dw_rom *rom)
     int i;
     dw_warp *tantegel = &rom->map.warps_from[WARP_TANTEGEL];
 
-    if (Z2_MAP(rom) && !LITE_SHUFFLE(rom) && !DEEP_SHUFFLE(rom))
+    if (!RANDOM_MAP(rom) && !LITE_SHUFFLE(rom) && !DEEP_SHUFFLE(rom))
         return;
 
     printf("Randomizing enemy zone layout...\n");
@@ -2190,6 +2190,10 @@ static void spike_rewrite(dw_rom *rom)
             spikes[i] = spike_enemies[mt_rand(0, spike_enemy_count-1)];
         }
     }
+    
+    if (!RANDOM_MAP(rom) && !LITE_SHUFFLE(rom) && !DEEP_SHUFFLE(rom)) {
+        spike[3] = spike_enemies[6];
+    }
 
     /* patch some jump addresses */
     vpatch(rom, 0x03263,    2,  0xca,  0xbf);
@@ -2206,19 +2210,35 @@ static void spike_rewrite(dw_rom *rom)
             0x4c,  0xcc,  0xb1 /*   jmp $b1cc                                */
     );
 
-    /* spike encounter table */
-    vpatch(rom, 0x0cd7a, 40,
-        /* MAP */
-        HAUKSNESS, SWAMP_CAVE, CHARLOCK_THRONE_ROOM, NO_MAP, NO_MAP, NO_MAP, NO_MAP, NO_MAP,
-        /* X */
-               18,          4,                   25,      0,      0,      0,      0,      0,
-        /* Y */
-               12,         14,                   22,      0,      0,      0,      0,      0,
-        /* FLAGS */
-             0x00,       0x00,                 0x00,   0x80,   0x40,   0x20,   0x10,   0x08,
-        /* MONSTER */
-        spikes[0], spikes[1], spikes[2], spikes[3], spikes[4], spikes[5], spikes[6], spikes[7]
-    );
+    if (!RANDOM_MAP(rom) && !LITE_SHUFFLE(rom) && !DEEP_SHUFFLE(rom)) {
+        /* spike encounter table for "vanilla" maps */
+        vpatch(rom, 0x0cd7a, 40,
+            /* MAP */
+            HAUKSNESS, SWAMP_CAVE, NO_MAP, OVERWORLD, NO_MAP, NO_MAP, NO_MAP, NO_MAP,
+            /* X */
+                   18,          4,      0,        73,      0,      0,      0,      0,
+            /* Y */
+                   12,         14,      0,       100,      0,      0,      0,      0,
+            /* FLAGS */
+                 0x00,       0x00,    0x00,      0x80,   0x40,   0x20,   0x10,   0x08,
+            /* MONSTER */
+            spikes[0], spikes[1], spikes[2], spikes[3], spikes[4], spikes[5], spikes[6], spikes[7]
+        );
+    } ELSE {
+        /* spike encounter table */
+        vpatch(rom, 0x0cd7a, 40,
+            /* MAP */
+            HAUKSNESS, SWAMP_CAVE, CHARLOCK_THRONE_ROOM, NO_MAP, NO_MAP, NO_MAP, NO_MAP, NO_MAP,
+            /* X */
+                   18,          4,                   25,      0,      0,      0,      0,      0,
+            /* Y */
+                   12,         14,                   22,      0,      0,      0,      0,      0,
+            /* FLAGS */
+                 0x00,       0x00,                 0x00,   0x80,   0x40,   0x20,   0x10,   0x08,
+            /* MONSTER */
+            spikes[0], spikes[1], spikes[2], spikes[3], spikes[4], spikes[5], spikes[6], spikes[7]
+        );
+    }
 
     /* All three checks below share one search, at $e907. When a spike is at this spot it returns
      * its index in X and A = its flag AND QUEST_PROGRESS, so Z set means the spike is still live.
@@ -2328,7 +2348,7 @@ static BOOL should_be_guarded(dw_chest_content item)
  */
 static void treasure_guards(dw_rom *rom)
 {
-    size_t i, spike_entry = Z2_MAP(rom) && !LITE_SHUFFLE(rom) && !DEEP_SHUFFLE(rom) ? 4 : 3;   /* the plain Z2 map keeps entry 3 for the Golem */
+    size_t i, spike_entry = !RANDOM_MAP(rom) && !LITE_SHUFFLE(rom) && !DEEP_SHUFFLE(rom) ? 4 : 3;   /* the "vanilla" maps keep entry 3 for the Golem */
     dwr_spike_table *spike = rom->spike_table;
     dw_chest *chest = rom->chests;
     dwr_search_table *search = rom->search_table;
